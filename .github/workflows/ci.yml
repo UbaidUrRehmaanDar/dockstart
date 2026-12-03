@@ -47,6 +47,9 @@ jobs:
       - name: Lint
         run: npm run lint
 
+      - name: Check formatting
+        run: npm run format
+
       - name: Create test environment
         run: |
           cat > .env.test <<'EOF'
@@ -81,6 +84,9 @@ jobs:
 
       - name: Lint
         run: npm run lint
+
+      - name: Check formatting
+        run: npm run format
 
       - name: Build
         run: npm run build

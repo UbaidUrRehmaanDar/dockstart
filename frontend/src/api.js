@@ -6,7 +6,8 @@
 // and the API from one origin.
 //
 // Set VITE_API_BASE_URL only when the API lives on a different origin, e.g.
-// "https://api.example.com". The browser must be able to reach that URL.
+// "https://api.example.com". The browser must be able to reach that URL, and
+// the API must allow cross-origin requests.
 const API_BASE_URL = (import.meta.env.VITE_API_BASE_URL ?? "")
   .trim()
   .replace(/\/$/, "");

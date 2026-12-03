@@ -159,6 +159,9 @@ Notes:
 
 - Use a URL-safe password (letters, digits, `-`, `_`) in `.env`, because it is
   assembled into the `DATABASE_URL` connection string.
+- PostgreSQL applies `POSTGRES_USER`, `POSTGRES_PASSWORD`, and `POSTGRES_DB`
+  only when the volume is first created. If you change them later, reset the
+  database volume with `./scripts/db-reset.sh`.
 - `.env` is gitignored. Only `.env.example` files are committed.
 - If you run the backend on your host instead of in Docker, use
   `backend/.env.example`; its database URL points at `localhost`.

@@ -95,6 +95,10 @@ the PostgreSQL volume is empty. If you change the database user or want a
 different test database name, update `backend/.env.test.example` and the init
 script, then reset the volume.
 
+PostgreSQL also applies `POSTGRES_USER`, `POSTGRES_PASSWORD`, and
+`POSTGRES_DB` only on first initialization. Changing them in `.env` later
+does not change the existing database; reset the volume if you need to.
+
 ## Connecting manually
 
 With the development stack running:
