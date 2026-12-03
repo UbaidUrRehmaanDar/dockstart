@@ -22,6 +22,7 @@ small so it is easy to understand, replace, and extend.
 - A PostgreSQL database with persistent Docker storage
 - Development Compose setup with source mounting and hot reload
 - Production Compose setup with one unprivileged app container
+- Gzip compression and long-lived caching for hashed static assets
 - Environment configuration with safe examples and no committed secrets
 - GitHub Actions CI: lint, API tests, client build, Docker builds,
   and a production smoke test

@@ -65,6 +65,20 @@ source of Docker networking bugs:
 `VITE_API_BASE_URL` must always be an address the user's browser can reach.
 Never put `http://backend:8080` there; that name only exists inside Docker.
 
+## Performance choices
+
+- **Multi-stage builds** keep npm and development tooling out of the runtime
+  image. Only production dependencies and runtime source files are copied.
+- **BuildKit npm cache mounts** make dependency installs faster on rebuilds;
+  the frontend production build is also cached between image builds.
+- **Gzip compression** is applied to responses larger than 1 KB.
+- **Content-hashed Vite assets** are served with a one-year immutable cache;
+  `index.html` is served with `no-cache` so deployments are picked up.
+- **API responses** use `Cache-Control: no-store` so proxies do not serve stale
+  posts.
+- **Request bodies** are capped at 16 KB.
+- **CI** cancels superseded runs, caches npm downloads, and has job timeouts.
+
 ## Database and persistence
 
 - PostgreSQL stores data in the named volume `dockstart_db_data`
