@@ -1,5 +1,7 @@
 # Dockstart
 
+[![CI](https://github.com/UbaidUrRehmaanDar/dockstart/actions/workflows/ci.yml/badge.svg)](https://github.com/UbaidUrRehmaanDar/dockstart/actions/workflows/ci.yml)
+
 A Docker-first full-stack starter template: React, Express, and PostgreSQL
 running as one reproducible development environment, with a production
 configuration and a CI pipeline included.
@@ -91,7 +93,7 @@ node --version   # optional, for host-run tests/lint
 ## Quick start (development)
 
 ```bash
-git clone https://github.com/<your-username>/dockstart.git
+git clone https://github.com/UbaidUrRehmaanDar/dockstart.git
 cd dockstart
 cp .env.example .env
 docker compose up --build
