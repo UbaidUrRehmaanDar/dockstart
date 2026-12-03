@@ -27,7 +27,7 @@ if (process.env.NODE_ENV === "production") {
   // Any unknown GET route is handed to the React router, but API routes
   // must stay API routes so unknown endpoints return JSON 404s.
   app.get("*", (req, res, next) => {
-    if (req.path.startsWith("/api/")) {
+    if (req.path === "/api" || req.path.startsWith("/api/")) {
       return next();
     }
     res.sendFile(path.join(clientDist, "index.html"));
