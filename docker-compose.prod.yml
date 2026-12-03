@@ -1,0 +1,55 @@
+name: dockstart-prod
+
+# Production-style stack:
+#   - one application container (Express API + built React client)
+#   - one PostgreSQL container
+#   - the database is NOT published to the host
+#
+# Start with:
+#   cp .env.example .env   # then set a strong POSTGRES_PASSWORD
+#   docker compose -f docker-compose.prod.yml up -d --build
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dockstart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD in .env}
+      POSTGRES_DB: ${POSTGRES_DB:-dockstart}
+    volumes:
+      - db_data:/var/lib/postgresql/data
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-dockstart} -d ${POSTGRES_DB:-dockstart}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  app:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: production
+      args:
+        VITE_API_BASE_URL: ${VITE_API_BASE_URL:-}
+    environment:
+      NODE_ENV: production
+      PORT: 8080
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dockstart}:${POSTGRES_PASSWORD}@db:5432/${POSTGRES_DB:-dockstart}
+      DB_SSL: ${DB_SSL:-false}
+      DB_LOGGING: ${DB_LOGGING:-false}
+    ports:
+      - "${APP_PORT:-3000}:8080"
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+volumes:
+  db_data:

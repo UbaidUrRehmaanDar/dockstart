@@ -1,0 +1,30 @@
+# Environment files
+.env
+.env.*
+!.env.example
+!backend/.env.example
+!backend/.env.test.example
+!frontend/.env.example
+
+# Dependency directories
+node_modules
+
+# Build output
+dist
+coverage
+
+# Database and backup artifacts
+*.sqlite3
+backups/
+
+# Editor and OS files
+.DS_Store
+.idea
+.vscode/*
+!.vscode/extensions.json
+
+# Logs
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*

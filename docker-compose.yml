@@ -1,0 +1,75 @@
+name: dockstart
+
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-dockstart}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-dockstart}
+      POSTGRES_DB: ${POSTGRES_DB:-dockstart}
+    ports:
+      # Exposed on loopback only so you can connect with psql or a GUI.
+      - "127.0.0.1:${POSTGRES_PORT:-5433}:5432"
+    volumes:
+      - db_data:/var/lib/postgresql/data
+      # Creates the separate database used by the backend test suite.
+      - ./database/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test:
+        [
+          "CMD-SHELL",
+          "pg_isready -U ${POSTGRES_USER:-dockstart} -d ${POSTGRES_DB:-dockstart}",
+        ]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+      start_period: 10s
+    restart: unless-stopped
+
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+      target: development
+    environment:
+      NODE_ENV: development
+      PORT: 8080
+      DATABASE_URL: postgresql://${POSTGRES_USER:-dockstart}:${POSTGRES_PASSWORD:-dockstart}@db:5432/${POSTGRES_DB:-dockstart}
+      DB_SSL: "false"
+      DB_LOGGING: ${DB_LOGGING:-false}
+    ports:
+      - "127.0.0.1:${BACKEND_PORT:-8080}:8080"
+    volumes:
+      # Source is mounted for hot reload; node_modules stays in the image.
+      - ./backend:/app/backend
+      - backend_node_modules:/app/backend/node_modules
+    depends_on:
+      db:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+  frontend:
+    build:
+      context: ./frontend
+      target: development
+    environment:
+      # The browser talks to Vite on localhost; Vite proxies /api to the
+      # backend service over the Compose network.
+      VITE_API_PROXY_TARGET: http://backend:8080
+      VITE_USE_POLLING: ${VITE_USE_POLLING:-false}
+    ports:
+      - "127.0.0.1:${FRONTEND_PORT:-5174}:5173"
+    volumes:
+      - ./frontend:/app
+      - frontend_node_modules:/app/node_modules
+    depends_on:
+      backend:
+        condition: service_healthy
+    init: true
+    restart: unless-stopped
+
+volumes:
+  db_data:
+  backend_node_modules:
+  frontend_node_modules:

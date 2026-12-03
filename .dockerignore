@@ -1,0 +1,26 @@
+# Keep build contexts small and keep secrets out of images.
+
+**/node_modules
+**/dist
+**/coverage
+
+.git
+.gitignore
+.github
+
+.env
+.env.*
+**/.env
+**/.env.*
+!**/.env.example
+!**/.env.test.example
+
+backups
+docs
+README.md
+CONTRIBUTING.md
+NOTICE.md
+LICENSE
+
+**/npm-debug.log*
+**/.DS_Store
